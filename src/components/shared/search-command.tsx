@@ -33,21 +33,27 @@ export function SearchCommand() {
       .slice(0, 10);
   }, [query, index]);
 
-  React.useEffect(() => {
+  function updateOpen(next: boolean) {
+    setOpen(next);
     setActiveIndex(0);
-  }, [query, open]);
+  }
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setActiveIndex(0);
+  }
 
   React.useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        updateOpen(!open);
       }
       if (e.key === "/" && !open) {
         const target = e.target as HTMLElement;
         if (["INPUT", "TEXTAREA"].includes(target.tagName)) return;
         e.preventDefault();
-        setOpen(true);
+        updateOpen(true);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -55,7 +61,7 @@ export function SearchCommand() {
   }, [open]);
 
   function go(result: SearchResult) {
-    setOpen(false);
+    updateOpen(false);
     setQuery("");
     router.push(result.href);
   }
@@ -77,7 +83,7 @@ export function SearchCommand() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => updateOpen(true)}
         className="group flex h-10 w-full max-w-[240px] items-center gap-2.5 rounded-full border border-border bg-muted/70 px-4 text-sm text-muted-foreground transition-colors hover:border-primary-300 hover:text-foreground"
         aria-label="Open search (Ctrl+K)"
       >
@@ -88,7 +94,7 @@ export function SearchCommand() {
         </kbd>
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={updateOpen}>
         <DialogContent
           hideClose
           className="top-[18%] max-w-xl translate-y-0 gap-0 p-0"
@@ -101,7 +107,7 @@ export function SearchCommand() {
             <input
               autoFocus
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => updateQuery(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder="Search news, documents, departments, pages…"
               className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
